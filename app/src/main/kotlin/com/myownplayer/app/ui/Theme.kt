@@ -39,17 +39,21 @@ private fun contrast(a: Color, b: Color): Float {
 private fun readableOn(c: Color) = if (contrast(c, Color.White) >= contrast(c, Color.Black)) Color.White else Color.Black
 
 /** Acerca el color a blanco o negro lo justo para que siempre se lea sobre el fondo. */
-private fun Color.legibleOn(background: Color): Color {
-    val target = readableOn(background)
+private fun Color.legibleOn(target: Color, backgrounds: List<Color>): Color {
     var t = 0f
-    while (t < 1f) { val c = lerp(this, target, t); if (contrast(c, background) >= 3.5f) return c; t += .05f }
+    while (t < 1f) { val c = lerp(this, target, t); if (backgrounds.all { contrast(c, it) >= 3.5f }) return c; t += .05f }
     return target
 }
 
+/** Opacidad del color de fondo cuando hay una imagen detrás. */
+const val BACKDROP_OPACITY = .8f
+
 /** Esquema completo a partir de un color principal y un fondo cualesquiera. */
-fun customScheme(accent: Color, background: Color): ColorScheme {
+fun customScheme(accent: Color, background: Color, overImage: Boolean = false): ColorScheme {
     val on = readableOn(background)
-    val primary = accent.legibleOn(background)
+    // Lo que asoma de la imagen puede aclarar u oscurecer el fondo: se cuenta con los dos extremos.
+    val primary = if (overImage) accent.legibleOn(on, listOf(background, lerp(Color.White, background, BACKDROP_OPACITY), lerp(Color.Black, background, BACKDROP_OPACITY)))
+    else accent.legibleOn(on, listOf(background))
     fun surface(t: Float) = lerp(background, on, t)
     val container = lerp(background, primary, .28f)
     val soft = lerp(background, primary, .2f)
@@ -85,11 +89,12 @@ fun AppTheme(settings: Settings, content: @Composable () -> Unit) {
     val dark = isDark(settings)
     val context = LocalContext.current
     val colors = if (settings.dynamicColor) { if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context) }
-    else remember(dark, settings.accent, settings.customAccent, settings.customBackground) {
+    else remember(dark, settings.accent, settings.customAccent, settings.customBackground, settings.backgroundImage != 0L) {
         val preset = ACCENTS[settings.accent.coerceIn(ACCENTS.indices)].second
         customScheme(
             settings.customAccent?.let { Color(it) } ?: if (dark) preset.second else preset.first,
             settings.customBackground?.let { Color(it) } ?: if (dark) DARK_BACKGROUND else LIGHT_BACKGROUND,
+            settings.backgroundImage != 0L,
         )
     }
     val view = LocalView.current

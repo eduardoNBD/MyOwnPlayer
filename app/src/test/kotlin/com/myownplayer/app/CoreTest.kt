@@ -47,13 +47,22 @@ class CoreTest {
         fun ratio(a: androidx.compose.ui.graphics.Color, b: androidx.compose.ui.graphics.Color): Float { val x = a.luminance(); val y = b.luminance(); return (maxOf(x, y) + .05f) / (minOf(x, y) + .05f) }
         val steps = listOf(0, 64, 128, 192, 255)
         val colors = steps.flatMap { r -> steps.flatMap { g -> steps.map { b -> androidx.compose.ui.graphics.Color(r, g, b) } } }
+        var worstText = 99f; var worstPrimary = 99f
         for (a in colors) for (b in colors) {
             val s = com.myownplayer.app.ui.customScheme(a, b)
             assertTrue("texto $b", ratio(s.onBackground, s.background) >= 4.5f)
             assertTrue("principal $a en $b", ratio(s.primary, s.background) >= 3.4f)
+            val over = com.myownplayer.app.ui.customScheme(a, b, overImage = true)
+            for (pixel in listOf(androidx.compose.ui.graphics.Color.Black, androidx.compose.ui.graphics.Color.White)) {
+                val seen = androidx.compose.ui.graphics.lerp(pixel, b, com.myownplayer.app.ui.BACKDROP_OPACITY)
+                worstText = minOf(worstText, ratio(over.onBackground, seen)); worstPrimary = minOf(worstPrimary, ratio(over.primary, seen))
+            }
             assertTrue("botón $a", ratio(s.onPrimary, s.primary) >= 4.5f)
             assertTrue("secundario $b", ratio(s.onSurfaceVariant, s.background) >= 2.8f)
         }
+        println("sobre imagen: texto $worstText principal $worstPrimary")
+        // El peor caso posible: fondo de tono medio y una foto blanca o negra por completo.
+        assertTrue("$worstText $worstPrimary", worstText >= 2.8f && worstPrimary >= 2.8f)
     }
 
     @Test fun `ordena canciones`() {

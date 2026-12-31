@@ -76,6 +76,8 @@ data class Settings(
     val customBackground: Int? = null,
     /** Momento en que se eligió la portada predeterminada; 0 si no hay. */
     val defaultCover: Long = 0,
+    /** Momento en que se eligió la imagen de fondo; 0 si no hay. */
+    val backgroundImage: Long = 0,
     val tabs: List<TabConfig> = Tab.entries.map { TabConfig(it) },
     val gridTabs: Set<Tab> = setOf(Tab.ALBUMS),
     val gridColumns: Int = 2,

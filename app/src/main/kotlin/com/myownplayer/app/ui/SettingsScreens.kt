@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -20,7 +21,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import coil3.compose.AsyncImage
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -131,24 +134,23 @@ private fun PickButton(name: String, current: Int?, chosen: Boolean, onClick: ()
 ) { Icon(Icons.Rounded.Colorize, name) }
 
 @Composable
-private fun DefaultCoverRow() {
-    val ui = LocalUi.current
+private fun PictureRow(kind: Picture, version: Long, onChange: (Long) -> Unit, preview: @Composable () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var error by remember { mutableStateOf<String?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
-            val version = saveDefaultCover(context, uri)
-            error = if (version == null) "No se pudo abrir la imagen" else null
-            if (version != null) ui.graph.update { it.copy(defaultCover = version) }
+            val saved = savePicture(context, kind, uri)
+            error = if (saved == null) "No se pudo abrir la imagen" else null
+            if (saved != null) onChange(saved)
         }
     }
     Row(Modifier.padding(horizontal = 16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-        Cover(null, Modifier.size(88.dp))
+        preview()
         Column {
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            TextButton({ picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text(if (ui.settings.defaultCover == 0L) "Elegir imagen" else "Cambiar imagen") }
-            if (ui.settings.defaultCover != 0L) TextButton({ ui.graph.update { it.copy(defaultCover = 0) } }) { Text("Quitar imagen") }
+            TextButton({ picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text(if (version == 0L) "Elegir imagen" else "Cambiar imagen") }
+            if (version != 0L) TextButton({ onChange(0) }) { Text("Quitar imagen") }
         }
     }
 }
@@ -181,12 +183,21 @@ fun LayoutScreen() {
                 PickButton("Elegir color de fondo", s.customBackground, own && s.customBackground != null && BACKGROUNDS.none { it.second.toArgb() == s.customBackground }) { picking = "background" }
             }
             when (picking) {
-                "accent" -> ColorDialog("Color principal", accent, { customScheme(it, background) }, { picking = null }) { c -> ui.graph.update { it.copy(customAccent = c, dynamicColor = false) } }
-                "background" -> ColorDialog("Color de fondo", background, { customScheme(accent, it) }, { picking = null }) { c -> ui.graph.update { it.copy(customBackground = c, dynamicColor = false) } }
+                "accent" -> ColorDialog("Color principal", accent, { customScheme(it, background, s.backgroundImage != 0L) }, { picking = null }) { c -> ui.graph.update { it.copy(customAccent = c, dynamicColor = false) } }
+                "background" -> ColorDialog("Color de fondo", background, { customScheme(accent, it, s.backgroundImage != 0L) }, { picking = null }) { c -> ui.graph.update { it.copy(customBackground = c, dynamicColor = false) } }
+            }
+
+            Section("Imagen de fondo")
+            Text("Se ve detrás del color de fondo, que queda un poco transparente.", Modifier.padding(16.dp, 0.dp, 16.dp, 8.dp), style = MaterialTheme.typography.bodyMedium)
+            PictureRow(Picture.BACKGROUND, s.backgroundImage, { v -> ui.graph.update { it.copy(backgroundImage = v) } }) {
+                Box(Modifier.size(66.dp, 110.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest), Alignment.Center) {
+                    Icon(Icons.Rounded.Wallpaper, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (s.backgroundImage != 0L) AsyncImage(Picture.BACKGROUND.file(LocalContext.current, s.backgroundImage), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                }
             }
 
             Section("Canciones sin portada")
-            DefaultCoverRow()
+            PictureRow(Picture.COVER, s.defaultCover, { v -> ui.graph.update { it.copy(defaultCover = v) } }) { Cover(null, Modifier.size(88.dp)) }
 
             Section("Reproductor")
             Choices(PlayerStyle.entries, { it == s.playerStyle }, { it.label }) { p -> ui.graph.update { it.copy(playerStyle = p) } }

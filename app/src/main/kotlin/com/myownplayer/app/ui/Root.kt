@@ -5,6 +5,9 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -89,7 +93,14 @@ fun Root(graph: AppGraph, sharedText: MutableStateFlow<String?>) {
     if (!ready) return
 
     AppTheme(ui.settings) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        val scheme = MaterialTheme.colorScheme
+        val image = ui.settings.backgroundImage
+        Surface(Modifier.fillMaxSize(), color = scheme.background) {
+            if (image != 0L) Backdrop(image, scheme.background, Modifier.fillMaxSize())
+        }
+        // Con imagen, las pantallas no pintan fondo propio; diálogos, menús y reproductor pequeño sí.
+        MaterialTheme(if (image == 0L) scheme else scheme.copy(background = Color.Transparent, surface = Color.Transparent)) {
+        Surface(Modifier.fillMaxSize(), color = Color.Transparent, contentColor = scheme.onBackground) {
             var access by remember { mutableStateOf(graph.source.hasAccess()) }
             LifecycleResumeEffect(Unit) {
                 access = graph.source.hasAccess()
@@ -113,7 +124,8 @@ fun Root(graph: AppGraph, sharedText: MutableStateFlow<String?>) {
                 if (id != null) { ui.videoId = id; nav.navigate("youtube") { launchSingleTop = true } }
             }
             CompositionLocalProvider(LocalUi provides ui) {
-                NavHost(nav, "home") {
+                // Al ser transparentes, una pantalla debe irse antes de que aparezca la siguiente.
+                NavHost(nav, "home", enterTransition = { fadeIn(tween(180, delayMillis = 90)) }, exitTransition = { fadeOut(tween(90)) }) {
                     composable("home") { HomeScreen() }
                     composable("detail/{kind}/{key}") { DetailScreen(it.arguments?.getString("kind").orEmpty(), it.arguments?.getString("key").orEmpty()) }
                     composable("player") { PlayerScreen() }
@@ -129,6 +141,7 @@ fun Root(graph: AppGraph, sharedText: MutableStateFlow<String?>) {
                 }
                 ui.toPlaylist?.let { AddToPlaylistDialog(it) { ui.toPlaylist = null } }
             }
+        }
         }
     }
 }

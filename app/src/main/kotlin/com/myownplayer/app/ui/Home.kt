@@ -44,7 +44,7 @@ fun HomeScreen() {
                 navigationIcon = { IconButton({ scope.launch { drawer.open() } }) { Icon(Icons.Rounded.Menu, "Abrir menú") } },
                 title = {
                     val query = search
-                    if (query == null) Text("MyOwnPlayer") else TextField(
+                    if (query != null) TextField(
                         query, { search = it }, placeholder = { Text("Canción, artista o álbum") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     )
                 },
