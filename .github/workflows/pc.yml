@@ -1,6 +1,10 @@
-# Crea los instaladores de PC. Se lanza a mano desde la pestaña Actions; los archivos quedan en la propia ejecución.
+# Crea los instaladores de PC. A mano, desde la pestaña Actions, los archivos quedan en la propia ejecución;
+# al publicar una versión, los que aún no tenga se añaden a ella con el nombre que espera la página de descargas.
 name: Instaladores de PC
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
 permissions:
   contents: read
 
@@ -11,6 +15,7 @@ jobs:
       matrix:
         include:
           - { sistema: ubuntu-22.04, carpeta: linux-x64 }
+          - { sistema: ubuntu-22.04-arm, carpeta: linux-arm64 }
           - { sistema: windows-2022, carpeta: windows-x64, tareas: packageMsi }
           - { sistema: macos-15, carpeta: macos-arm64, tareas: packageDmg }
           - { sistema: macos-15-intel, carpeta: macos-x64, tareas: packageDmg }
@@ -61,3 +66,35 @@ jobs:
             myownplayer*.rpm
             desktop/build/compose/binaries/main/msi/*.msi
             desktop/build/compose/binaries/main/dmg/*.dmg
+
+  # Único trabajo con permiso de escritura: no ejecuta código del proyecto, solo sube los archivos.
+  adjuntar:
+    needs: instalador
+    # Si un sistema falla, los demás se añaden igual.
+    if: ${{ !cancelled() && github.event_name == 'release' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with: { path: archivos }
+      - name: Añadir a la versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ github.event.release.tag_name }}
+        run: |
+          shopt -s globstar nullglob
+          mkdir listos
+          for f in archivos/**/*.x86_64.rpm; do cp "$f" listos/MyOwnPlayer-fedora-x86_64.rpm; done
+          for f in archivos/**/*.aarch64.rpm; do cp "$f" listos/MyOwnPlayer-fedora-aarch64.rpm; done
+          for f in archivos/**/*_amd64.deb; do cp "$f" listos/MyOwnPlayer-ubuntu-amd64.deb; done
+          for f in archivos/**/*_arm64.deb; do cp "$f" listos/MyOwnPlayer-ubuntu-arm64.deb; done
+          for f in archivos/MyOwnPlayer-windows-x64/**/*.msi; do cp "$f" listos/MyOwnPlayer-windows.msi; done
+          for f in archivos/MyOwnPlayer-macos-arm64/**/*.dmg; do cp "$f" listos/MyOwnPlayer-mac-apple.dmg; done
+          for f in archivos/MyOwnPlayer-macos-x64/**/*.dmg; do cp "$f" listos/MyOwnPlayer-mac-intel.dmg; done
+          # Lo ya publicado no se cambia: su huella puede haberla anotado alguien.
+          gh release view "$VERSION" --json assets --jq '.assets[].name' | while read -r n; do rm -f "listos/$n"; done
+          listos=(listos/*)
+          [ ${#listos[@]} -gt 0 ] || { echo "No falta ninguno"; exit 0; }
+          gh release upload "$VERSION" "${listos[@]}"

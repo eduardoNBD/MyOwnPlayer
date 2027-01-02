@@ -26,12 +26,13 @@ Requiere un JDK 21 y el SDK de Android (ruta en `local.properties`).
 ### PC
 FFmpeg se compila una vez por sistema, desde su código fuente firmado (en Windows, dentro de MSYS2):
 
-    bash desktop/ffmpeg/compilar.sh desktop/recursos/linux-x64   # o windows-x64, macos-arm64, macos-x64
+    bash desktop/ffmpeg/compilar.sh desktop/recursos/linux-x64   # o linux-arm64, windows-x64, macos-arm64, macos-x64
     ./gradlew :desktop:test
     ./gradlew :desktop:run                   # abrir la app
     ./gradlew :desktop:createDistributable   # carpeta lista para usar
 
 Instaladores de Linux (.rpm y .deb, con Docker): `desktop/instaladores/linux.sh`.
+Para publicar una versión, `desktop/instaladores/publicar.sh` los reúne junto al APK en `publicacion/`.
 Los de Windows (.msi) y Mac (.dmg) solo se pueden crear en su propio sistema: lo hace `.github/workflows/pc.yml`.
 
 `myownplayer.jks` y `keystore.properties` firman la app y no están en git. Haz una copia segura:

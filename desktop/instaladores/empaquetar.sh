@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Lo llama linux.sh dentro del contenedor. Los paquetes no llevan scripts: solo copian archivos.
 set -euo pipefail
-version=$1; aqui=desktop/instaladores; t=$(mktemp -d); trap 'rm -rf "$t"' EXIT; r=$t/raiz
+version=$1; deb=$(dpkg --print-architecture); aqui=desktop/instaladores; t=$(mktemp -d); trap 'rm -rf "$t"' EXIT; r=$t/raiz
 mkdir -p "$r"/{opt,usr/bin,usr/share/applications,usr/share/icons/hicolor/512x512/apps,usr/share/doc/myownplayer}
 cp -r desktop/build/compose/binaries/main/app/MyOwnPlayer "$r/opt/myownplayer"
 ln -s /opt/myownplayer/bin/MyOwnPlayer "$r/usr/bin/myownplayer"
@@ -39,13 +39,13 @@ cp -a $r/. %{buildroot}/
 /usr/share/doc/myownplayer
 S
 rpmbuild -bb --quiet --define "_topdir $t/rpm" "$t/p.spec"
-cp "$t"/rpm/RPMS/x86_64/*.rpm .
+cp "$t"/rpm/RPMS/*/*.rpm .
 
 mkdir "$r/DEBIAN"
 cat > "$r/DEBIAN/control" <<S
 Package: myownplayer
 Version: $version
-Architecture: amd64
+Architecture: $deb
 Maintainer: MyOwnPlayer <https://github.com/eduardoNBD/MyOwnPlayer>
 Installed-Size: $(du -sk "$r/opt" | cut -f1)
 Section: sound
@@ -56,4 +56,4 @@ Recommends: libgtk-3-0t64 | libgtk-3-0
 Description: Reproductor de música que comparte canciones con tu teléfono
  Busca la música de tu carpeta personal, muestra sus letras y la envía o recibe por la red local.
 S
-dpkg-deb --root-owner-group -Zxz -b "$r" "myownplayer_${version}_amd64.deb" >/dev/null
+dpkg-deb --root-owner-group -Zxz -b "$r" "myownplayer_${version}_$deb.deb" >/dev/null
