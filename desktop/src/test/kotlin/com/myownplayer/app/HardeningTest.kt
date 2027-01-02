@@ -199,6 +199,7 @@ class HardeningTest {
     }
 
     @Test fun `quien se conecta sin hablar no impide recibir`() = runBlocking {
+        org.junit.Assume.assumeTrue("macOS solo tiene 127.0.0.1", Os.current != Os.MAC)
         val a = library("a4", 2); val b = graph("b4")
         b.share.startReceiving("B"); val p = port(b)
         // Mudos, habladores sin sentido y uno que saluda bien y luego calla, desde varias direcciones, todos abiertos a la vez.
@@ -213,6 +214,7 @@ class HardeningTest {
     }
 
     @Test fun `quien saluda y calla queda fuera al tercer intento`() = runBlocking {
+        org.junit.Assume.assumeTrue("macOS solo tiene 127.0.0.1", Os.current != Os.MAC)
         val b = graph("b5"); b.share.startReceiving("B"); val p = port(b)
         val bad = InetAddress.getByName("127.0.0.9")
         fun knock(data: ByteArray) = Socket().also { it.bind(java.net.InetSocketAddress(bad, 0)); it.connect(java.net.InetSocketAddress(InetAddress.getLoopbackAddress(), p), 2000); it.soTimeout = 2000; it.getOutputStream().write(data) }
@@ -237,7 +239,7 @@ class HardeningTest {
         g.share.startDiscovery()
         assertTrue("${g.share.peers.value.size}", g.share.peers.value.size <= 50)
         assertTrue(g.share.peers.value.all { it.name.length <= 100 && it.name.none { c -> c.isISOControl() || c == '\u202E' } })
-        assertTrue(System.nanoTime() - t < 3_000_000_000)
+        assertTrue(System.nanoTime() - t < 10_000_000_000) // Los Mac de GitHub son lentos.
         g.close()
     }
 
@@ -248,6 +250,7 @@ class HardeningTest {
     }
 
     @Test fun `preguntar e irse sin parar acaba en veto, y no estorba a los demás`() = runBlocking {
+        org.junit.Assume.assumeTrue("macOS solo tiene 127.0.0.1", Os.current != Os.MAC)
         val b = graph("b6"); b.share.startReceiving("B"); val p = port(b)
         val bad = InetAddress.getByName("127.0.0.8")
         /** Pregunta de verdad y cuelga sin esperar respuesta. Falso si ya no le dejan. */

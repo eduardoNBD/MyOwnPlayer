@@ -51,6 +51,10 @@ jobs:
         if: runner.os == 'Linux'
         run: bash desktop/instaladores/linux.sh
 
+      - name: Comprobar que hay FFmpeg
+        shell: bash
+        run: ls -l desktop/recursos/${{ matrix.carpeta }}/ffmpeg*
+
       - name: Pruebas
         shell: bash
         run: ${{ runner.os == 'Linux' && 'xvfb-run' || '' }} ./gradlew :desktop:test -PsinRedLocal

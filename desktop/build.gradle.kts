@@ -14,6 +14,12 @@ kotlin { jvmToolchain(21) }
 sourceSets.main { kotlin.srcDir("../comun/src") }
 sourceSets.test { resources.srcDir("../app/src/sharedTest") }
 
+// SQLite dejó de publicarse para los Mac con Intel después de la 2.6.2: solo ahí se usa esa.
+val intelMac = System.getProperty("os.name").startsWith("Mac") && System.getProperty("os.arch") == "x86_64"
+if (intelMac || providers.gradleProperty("sqliteAnterior").isPresent) configurations.configureEach {
+    resolutionStrategy.eachDependency { if (requested.group == "androidx.sqlite") useVersion("2.6.2") }
+}
+
 dependencies {
     implementation(compose.desktop.currentOs)
     implementation(libs.desktop.material3)
