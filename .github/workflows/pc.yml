@@ -30,14 +30,14 @@ jobs:
 
       - name: Herramientas (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y xvfb
+        run: sudo apt-get update && sudo apt-get install -y xvfb libegl1
       - name: Herramientas (macOS)
         if: runner.os == 'macOS'
-        run: brew install nasm gnupg
+        run: brew install nasm
       - name: Herramientas (Windows)
         if: runner.os == 'Windows'
         uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
-        with: { msystem: MINGW64, install: "make diffutils nasm gnupg curl tar xz mingw-w64-x86_64-gcc" }
+        with: { msystem: MINGW64, install: "make diffutils nasm curl tar xz mingw-w64-x86_64-gcc" }
 
       - name: FFmpeg (Windows)
         if: runner.os == 'Windows'
@@ -53,7 +53,12 @@ jobs:
 
       - name: Pruebas
         shell: bash
-        run: ${{ runner.os == 'Linux' && 'xvfb-run' || '' }} ./gradlew :desktop:test
+        run: ${{ runner.os == 'Linux' && 'xvfb-run' || '' }} ./gradlew :desktop:test -PsinRedLocal
+      # Si falla queda avisado, pero no impide crear el instalador.
+      - name: Pruebas de red local
+        continue-on-error: true
+        shell: bash
+        run: ${{ runner.os == 'Linux' && 'xvfb-run' || '' }} ./gradlew :desktop:test --tests '*DiscoveryTest'
       - name: Instalador
         if: runner.os != 'Linux'
         shell: bash

@@ -38,7 +38,8 @@ class AppTest {
     }
 
     @Test fun `busca en la carpeta personal, pero no en lo oculto ni en programas`() = runBlocking {
-        songs("casa", "Música/Uno.mp3", "Descargas/Dos.flac", ".oculta/No.mp3", "proyecto/node_modules/x/No.mp3", "snap/algo/No.ogg", "Tres ñ.ogg")
+        val system = when (Os.current) { Os.WINDOWS -> "AppData"; Os.MAC -> "Library"; Os.LINUX -> "snap" }
+        songs("casa", "Música/Uno.mp3", "Descargas/Dos.flac", ".oculta/No.mp3", "proyecto/node_modules/x/No.mp3", "$system/algo/No.ogg", "Tres ñ.ogg")
         val g = graph("casa")
         g.settings.updateData { it.copy(minDurationSec = 0) }
         g.scanner.scan(g.settings.data.first())

@@ -34,7 +34,7 @@ class HardeningTest {
     private fun graph(name: String, discovery: Discovery = NoDiscovery) = File(tmp.root, name).let { h -> h.mkdirs(); AppGraph(File(h, ".datos"), h, File(h, "Música"), { FakeOut(5) }, discovery, main) }
     private suspend fun until(text: String, ms: Long = 20_000, now: () -> Any? = { "" }, test: suspend () -> Boolean) { val end = System.nanoTime() + ms * 1_000_000; while (!test()) { if (System.nanoTime() > end) fail("$text ${now()}"); delay(10) } }
     private fun rssMb() = File("/proc/self/status").readLines().first { it.startsWith("VmRSS") }.filter(Char::isDigit).toLong() / 1024
-    private fun fds() = File("/proc/self/fd").list()!!.size
+    private fun fds() = File("/proc/self/fd").list()?.size ?: 0 // Solo Linux lo dice.
 
     /** PNG de un solo color: unos cientos de KB que al abrirse ocupan gigas. */
     private fun bomb(side: Int): ByteArray {
@@ -48,6 +48,7 @@ class HardeningTest {
     }
 
     @Test fun `una portada gigante no agota la memoria`() = runBlocking {
+        org.junit.Assume.assumeTrue("La memoria solo se mide en Linux", Os.current == Os.LINUX)
         val song = File(tmp.root, "bomba.mp3")
         AudioTags.write(File(tmp.root, "o.mp3").apply { writeBytes(sample("a.mp3")) }, song, emptyMap(), CoverChange(bomb(14_000), "image/png"))
         val loader = ImageLoader.Builder(PlatformContext.INSTANCE).components { add(CoverKeyer()); add(CoverFetcher.Factory(TagEditor())) }.build()
@@ -73,6 +74,7 @@ class HardeningTest {
     }
 
     @Test fun `archivos ilegibles, enlaces y nombres raros no detienen la búsqueda`() = runBlocking {
+        org.junit.Assume.assumeTrue("En Windows no existen", Os.current != Os.WINDOWS)
         val h = File(tmp.root, "raros").apply { mkdirs() }
         File(h, "buena.mp3").writeBytes(sample("a.mp3"))
         File(h, "sin permiso.mp3").apply { writeBytes(sample("a.mp3")); setReadable(false) }
@@ -92,6 +94,7 @@ class HardeningTest {
     }
 
     @Test fun `editar un enlace cambia la canción y conserva el enlace y los permisos`() {
+        org.junit.Assume.assumeTrue("En Windows no existen", Os.current != Os.WINDOWS)
         val real = File(tmp.root, "real.mp3").apply { writeBytes(sample("a.mp3")) }
         java.nio.file.Files.setPosixFilePermissions(real.toPath(), java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"))
         val link = File(tmp.root, "enlace.mp3").also { java.nio.file.Files.createSymbolicLink(it.toPath(), real.toPath()) }
@@ -239,6 +242,7 @@ class HardeningTest {
     }
 
     @Test fun `solo quien usa la PC puede leer los datos`() {
+        org.junit.Assume.assumeTrue("En Windows no existen", Os.current != Os.WINDOWS)
         val g = graph("privado"); g.close()
         assertEquals("rwx------", java.nio.file.attribute.PosixFilePermissions.toString(java.nio.file.Files.getPosixFilePermissions(File(tmp.root, "privado/.datos").toPath())))
     }
@@ -265,6 +269,7 @@ class HardeningTest {
     }
 
     @Test fun `un lrc que enlaza a un archivo privado ni se envía ni se toca`() = runBlocking {
+        org.junit.Assume.assumeTrue("En Windows no existen", Os.current != Os.WINDOWS)
         val g = library("enlaces", 2)
         val secret = File(tmp.root, "id_ed25519").apply { writeText("CLAVE PRIVADA") }
         val (one, two) = g.dao.allTracks()

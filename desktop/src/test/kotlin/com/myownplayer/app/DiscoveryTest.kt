@@ -28,7 +28,7 @@ class DiscoveryTest {
         until("reaparece: $seen") { seen[name]?.port == 41235 }
         b.stop(); a.unregister()
         // Sin nada que compartir no debe quedar ningún puerto abierto.
-        until("puertos cerrados") { listOf("udp", "udp6").none { f -> val mine = java.io.File("/proc/self/fd").listFiles()!!.mapNotNull { runCatching { java.nio.file.Files.readSymbolicLink(it.toPath()).toString() }.getOrNull() }.toSet()
+        if (Os.current == Os.LINUX) until("puertos cerrados") { listOf("udp", "udp6").none { f -> val mine = java.io.File("/proc/self/fd").listFiles()!!.mapNotNull { runCatching { java.nio.file.Files.readSymbolicLink(it.toPath()).toString() }.getOrNull() }.toSet()
             java.io.File("/proc/net/$f").readLines().drop(1).any { l -> val c = l.trim().split(Regex("\\s+")); c[1].endsWith(":14E9") && "socket:[${c[9]}]" in mine } } }
     }
 

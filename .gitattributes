@@ -1,0 +1,4 @@
+# Con los saltos de línea de Windows, los scripts fallan.
+*.sh text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf

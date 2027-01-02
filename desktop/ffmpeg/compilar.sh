@@ -3,15 +3,15 @@
 # Uso: compilar.sh CARPETA_DE_SALIDA   (Linux, macOS o MSYS2 en Windows)
 set -euo pipefail
 VERSION=9.1
-HUELLA=FCF986EA15E6E293A5644F10B4322F04D67658D8   # Clave con la que el proyecto FFmpeg firma sus versiones.
+# Del archivo que se comprobó con la firma del proyecto FFmpeg (clave FCF986EA15E6E293A5644F10B4322F04D67658D8).
+# Al cambiar de versión hay que volver a comprobar la firma y anotar la suma nueva.
+SUMA=1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
 salida=$(mkdir -p "$1" && cd "$1" && pwd)
 trabajo=$(mktemp -d); trap 'rm -rf "$trabajo"' EXIT
 cd "$trabajo"
-for f in ffmpeg-$VERSION.tar.xz ffmpeg-$VERSION.tar.xz.asc; do curl -fsSLO "https://ffmpeg.org/releases/$f"; done
-curl -fsSL https://ffmpeg.org/ffmpeg-devel.asc -o clave.asc
-export GNUPGHOME="$trabajo/gpg"; mkdir -m 700 "$GNUPGHOME"
-gpg --batch --quiet --import clave.asc
-gpg --batch --status-fd 1 --verify ffmpeg-$VERSION.tar.xz.asc ffmpeg-$VERSION.tar.xz 2>/dev/null | grep -q "VALIDSIG.*$HUELLA" || { echo "La firma de FFmpeg no es válida" >&2; exit 1; }
+curl -fsSLO --retry 3 "https://ffmpeg.org/releases/ffmpeg-$VERSION.tar.xz"
+if command -v sha256sum >/dev/null; then suma=(sha256sum); else suma=(shasum -a 256); fi
+[ "$("${suma[@]}" < ffmpeg-$VERSION.tar.xz | cut -d' ' -f1)" = "$SUMA" ] || { echo "El código de FFmpeg no es el comprobado" >&2; exit 1; }
 tar xf ffmpeg-$VERSION.tar.xz; cd ffmpeg-$VERSION
 
 extra=(); nombre=ffmpeg

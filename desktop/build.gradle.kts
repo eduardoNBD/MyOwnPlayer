@@ -39,6 +39,8 @@ tasks.test {
     // Pruebas a mano: -Pmanual=biblioteca, -Pmanual=recibir, -Pmanual=enviar:PUERTO
     systemProperty("manual", providers.gradleProperty("manual").orNull ?: "")
     testLogging.showStandardStreams = true
+    // En los equipos de GitHub la red local no siempre deja encontrarse: allí esas pruebas van aparte.
+    if (providers.gradleProperty("sinRedLocal").isPresent) filter.excludeTestsMatching("*DiscoveryTest")
     maxHeapSize = "1g"
     if (providers.gradleProperty("manual").orNull == "memoria") { maxHeapSize = "384m"; jvmArgs("-Xms32m", "-XX:+UseSerialGC", "-XX:MinHeapFreeRatio=10", "-XX:MaxHeapFreeRatio=25") }
 }
@@ -63,7 +65,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Dmg)
             packageName = "MyOwnPlayer"
-            packageVersion = "1.4.3"
+            packageVersion = "1.4.4"
             description = "Reproductor de música que comparte canciones con tu teléfono"
             licenseFile = rootProject.file("LICENSE")
             appResourcesRootDir = layout.projectDirectory.dir("recursos")

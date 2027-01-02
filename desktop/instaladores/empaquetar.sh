@@ -11,7 +11,7 @@ cp LICENSE "$r/usr/share/doc/myownplayer/copyright"
 chmod -R u=rwX,go=rX "$r"
 [ -x "$r/opt/myownplayer/lib/app/resources/ffmpeg" ] || { echo "FFmpeg no es ejecutable" >&2; exit 1; }
 
-so() { for l in libX11.so.6 libXext.so.6 libXi.so.6 libXrender.so.1 libXtst.so.6 libGL.so.1 libasound.so.2 libfontconfig.so.1; do printf '%s()(64bit) ' $l; done; }
+so() { for l in libX11.so.6 libXext.so.6 libXi.so.6 libXrender.so.1 libXtst.so.6 libGL.so.1 libEGL.so.1 libasound.so.2 libfontconfig.so.1; do printf '%s()(64bit) ' $l; done; }
 cat > "$t/p.spec" <<S
 %global __os_install_post %{nil}
 %global debug_package %{nil}
@@ -51,7 +51,7 @@ Installed-Size: $(du -sk "$r/opt" | cut -f1)
 Section: sound
 Priority: optional
 Homepage: https://github.com/eduardoNBD/MyOwnPlayer
-Depends: libc6 (>= 2.35), libx11-6, libxext6, libxi6, libxrender1, libxtst6, libgl1, libasound2t64 | libasound2, libfontconfig1
+Depends: libc6 (>= 2.35), libx11-6, libxext6, libxi6, libxrender1, libxtst6, libgl1, libegl1, libasound2t64 | libasound2, libfontconfig1
 Recommends: libgtk-3-0t64 | libgtk-3-0
 Description: Reproductor de música que comparte canciones con tu teléfono
  Busca la música de tu carpeta personal, muestra sus letras y la envía o recibe por la red local.

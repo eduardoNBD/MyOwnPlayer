@@ -38,11 +38,11 @@ class LibraryScanner(private val source: MusicSource, private val dao: LibraryDa
         var found = 0
         for (file in source.files(filter)) {
             kotlin.coroutines.coroutineContext.ensureActive()
-            val old = known[file.path]
+            val old = known[file.invariantSeparatorsPath]
             // Sin duración conocida se vuelve a leer: una versión nueva puede entender lo que la anterior no.
             val same = old != null && old.durationMs > 0 && old.size == file.length() && old.modified == file.lastModified()
             val fresh = if (same) old else read(file, old)
-            val track = if (fresh.created != 0L) fresh else fresh.copy(created = dates[file.path] ?: file.lastModified())
+            val track = if (fresh.created != 0L) fresh else fresh.copy(created = dates[file.invariantSeparatorsPath] ?: file.lastModified())
             val visible = filter.acceptsDuration(track.durationMs)
             if (visible) {
                 shown += track.id
@@ -57,7 +57,7 @@ class LibraryScanner(private val source: MusicSource, private val dao: LibraryDa
 
     /** Relee un solo archivo tras editarlo o recibirlo. Devuelve falso si los filtros lo ocultan. */
     suspend fun refresh(file: File, visible: (Track) -> Boolean): Boolean = withContext(Dispatchers.IO) {
-        val old = dao.trackByPath(file.path)
+        val old = dao.trackByPath(file.invariantSeparatorsPath)
         // Editar una canción no cambia cuándo llegó.
         val track = read(file, old).let { if (it.created != 0L) it else it.copy(created = System.currentTimeMillis()) }
         val show = visible(track)
@@ -69,7 +69,7 @@ class LibraryScanner(private val source: MusicSource, private val dao: LibraryDa
         val info = tags.read(file)
         return Track(
             id = old?.id ?: 0,
-            path = file.path,
+            path = file.invariantSeparatorsPath, // Con «/» también en Windows.
             title = info.title.ifBlank { file.nameWithoutExtension },
             artist = info.artist, album = info.album, genre = info.genre, year = info.year,
             trackNumber = info.trackNumber.substringBefore('/').trim().toIntOrNull() ?: 0,

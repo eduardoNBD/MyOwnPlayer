@@ -51,8 +51,9 @@ class SingleInstanceTest {
     @Test fun `lo que deja un cierre a la fuerza no impide abrir`() {
         java.nio.channels.ServerSocketChannel.open(java.net.StandardProtocolFamily.UNIX).use { it.bind(java.net.UnixDomainSocketAddress.of(File(tmp.root, "abierta.sock").path)) }
         File(tmp.root, "abierta").writeText("")
-        assertTrue(File(tmp.root, "abierta.sock").exists())
-        (SingleInstance.claim(tmp.root) as Result.First).instance.close()
-        assertEquals("rwx------", java.nio.file.attribute.PosixFilePermissions.toString(java.nio.file.Files.getPosixFilePermissions(tmp.root.toPath())))
+        val first = (SingleInstance.claim(tmp.root) as Result.First).instance
+        assertEquals(Result.Shown, SingleInstance.claim(tmp.root))
+        first.close()
+        if (Os.current != Os.WINDOWS) assertEquals("rwx------", java.nio.file.attribute.PosixFilePermissions.toString(java.nio.file.Files.getPosixFilePermissions(tmp.root.toPath())))
     }
 }

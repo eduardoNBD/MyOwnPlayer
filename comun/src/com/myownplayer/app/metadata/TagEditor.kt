@@ -72,7 +72,8 @@ class TagEditor(
         try {
             AudioTags.write(file, temp, fields, cover)
             runCatching { java.nio.file.Files.setPosixFilePermissions(temp.toPath(), java.nio.file.Files.getPosixFilePermissions(file.toPath())) }
-            if (!temp.renameTo(file)) throw IOException("No se pudo reemplazar el archivo")
+            // renameTo no reemplaza un archivo que ya existe en Windows.
+            java.nio.file.Files.move(temp.toPath(), file.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE)
         } finally {
             temp.delete()
         }

@@ -20,8 +20,8 @@ android {
         applicationId = "com.myownplayer.app"
         minSdk = 33
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.4.3"
+        versionCode = 11
+        versionName = "1.4.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
