@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=MyOwnPlayer
+GenericName=Reproductor de música
+Comment=Escucha tu música y compártela con tu teléfono
+Exec=/usr/bin/myownplayer
+Icon=myownplayer
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=música;canciones;mp3;music;
+StartupWMClass=MyOwnPlayer
+SingleMainWindow=true
+X-GNOME-SingleWindow=true

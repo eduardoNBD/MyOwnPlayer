@@ -20,8 +20,8 @@ android {
         applicationId = "com.myownplayer.app"
         minSdk = 33
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.3.0"
+        versionCode = 9
+        versionName = "1.3.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -47,6 +47,8 @@ android {
     buildFeatures { compose = true }
     // Las mismas canciones de muestra sirven para las pruebas locales y en el teléfono.
     sourceSets {
+        // Código que también usa la app de PC.
+        getByName("main").kotlin.directories.add("../comun/src")
         getByName("test").resources.directories.add("src/sharedTest")
         getByName("androidTest").assets.directories.add("src/sharedTest")
     }
@@ -72,7 +74,6 @@ dependencies {
     implementation(libs.coroutines.guava)
     implementation(libs.serialization.json)
     implementation(libs.coil.compose)
-    implementation(libs.taglib)
     constraints {
         implementation("com.google.guava:guava:33.7.2-android") { because("GHSA-xxph-c9ww-hj94, llega a través de Media3") }
     }

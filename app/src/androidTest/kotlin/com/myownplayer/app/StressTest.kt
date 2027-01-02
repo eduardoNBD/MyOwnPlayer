@@ -43,7 +43,8 @@ class StressTest {
         val folder = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "MyOwnPlayer")
         folder.deleteRecursively()
         val sender = app.graph.share
-        val receiver = ShareManager(app, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), { _, _ -> "ok" }, KnownFiles(File(app.cacheDir, "vacia.txt")) { emptyList() })
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val receiver = ShareManager(scope, NsdDiscovery(app, scope), app.cacheDir, folder, AndroidAudioCheck::inspect, { _, _ -> "ok" }, KnownFiles(File(app.cacheDir, "vacia.txt")) { emptyList() })
         val rnd = Random(11)
         val cut = HashMap<String, Int>()
         fun round(cancelAfter: Long?) {

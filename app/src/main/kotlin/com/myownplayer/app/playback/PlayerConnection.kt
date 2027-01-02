@@ -16,12 +16,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-data class PlayerState(
-    val trackId: Long? = null, val playing: Boolean = false, val durationMs: Long = 0,
-    val shuffle: Boolean = false, val repeat: Int = Player.REPEAT_MODE_OFF,
-    val queue: List<Long> = emptyList(), val index: Int = 0,
-)
-
 /** Puente entre la interfaz y el servicio. Se usa siempre desde el hilo principal. */
 class PlayerConnection(private val context: Context, private val scope: CoroutineScope, private val settings: DataStore<Settings>) {
     val state = MutableStateFlow(PlayerState())
@@ -54,7 +48,7 @@ class PlayerConnection(private val context: Context, private val scope: Coroutin
         else (0 until c.mediaItemCount).mapNotNull { c.getMediaItemAt(it).mediaId.toLongOrNull() }
         state.value = PlayerState(
             c.currentMediaItem?.mediaId?.toLongOrNull(), c.isPlaying, c.duration.coerceAtLeast(0),
-            c.shuffleModeEnabled, c.repeatMode, ids, c.currentMediaItemIndex,
+            c.shuffleModeEnabled, c.repeatMode.toRepeat(), ids, c.currentMediaItemIndex,
         )
     }
 
@@ -100,3 +94,5 @@ class PlayerConnection(private val context: Context, private val scope: Coroutin
         }
     }
 }
+
+private fun Int.toRepeat() = when (this) { Player.REPEAT_MODE_ALL -> RepeatMode.ALL; Player.REPEAT_MODE_ONE -> RepeatMode.ONE; else -> RepeatMode.OFF }

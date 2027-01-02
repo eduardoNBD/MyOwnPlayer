@@ -5,8 +5,6 @@ import android.media.audiofx.Equalizer
 import com.myownplayer.app.data.Settings
 import kotlinx.coroutines.flow.MutableStateFlow
 
-data class EqInfo(val bandsHz: List<Int>, val minLevel: Int, val maxLevel: Int, val presets: List<Pair<String, List<Int>>>, val hasBass: Boolean)
-
 /** Ecualizador del sistema aplicado solo al audio de esta app. */
 class AudioEffects {
     /** Nulo mientras no hay reproductor o si el teléfono no ofrece ecualizador. */

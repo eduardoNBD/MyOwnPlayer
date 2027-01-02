@@ -12,7 +12,7 @@ import java.io.File
 import java.io.RandomAccessFile
 import kotlin.random.Random
 
-/** Archivos corruptos contra TagLib (código nativo) y el extractor de Android. Un fallo nativo tumba el proceso. */
+/** Archivos corruptos contra el lector de metadatos y el extractor de Android, que sí es nativo y podría tumbar el proceso. */
 @RunWith(AndroidJUnit4::class)
 class FuzzTest {
     @Test fun archivosMutados() {

@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "MyOwnPlayer"
-include(":app")
+include(":app", ":desktop")

@@ -7,3 +7,7 @@ keystore.properties
 .idea/
 *.iml
 *.apk
+desktop/recursos/
+MyOwnPlayer-*.tar.gz
+*.rpm
+*.deb

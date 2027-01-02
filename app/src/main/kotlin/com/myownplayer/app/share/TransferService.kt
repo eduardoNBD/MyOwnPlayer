@@ -80,7 +80,7 @@ class TransferService : Service() {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(if (s is ShareState.Progressing) "Transfiriendo ${s.index + 1} de ${s.total}" else "Compartiendo música")
-            .setContentText(when (s) { is ShareState.Progressing -> s.name; is ShareState.AwaitingReply -> "Esperando que acepten"; is ShareState.Reconnecting -> "Se cortó la conexión, reintentando…"; else -> "Conectando…" })
+            .setContentText(when (s) { is ShareState.Progressing -> s.name; is ShareState.AwaitingReply -> if (s.check) "Comprueba el código para empezar" else "Esperando que acepten"; is ShareState.Reconnecting -> "Se cortó la conexión, reintentando…"; else -> "Conectando…" })
             .setProgress(100, if (s is ShareState.Progressing) (s.fraction * 100).toInt() else 0, s !is ShareState.Progressing)
             .setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)

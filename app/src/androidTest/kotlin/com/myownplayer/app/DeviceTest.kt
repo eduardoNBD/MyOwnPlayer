@@ -5,7 +5,7 @@ import android.os.Environment
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.myownplayer.app.data.AudioFormat
-import com.myownplayer.app.metadata.CoverChange
+import com.myownplayer.app.metadata.tags.CoverChange
 import com.myownplayer.app.metadata.TagEditor
 import com.myownplayer.app.metadata.TagInfo
 import com.myownplayer.app.share.AndroidAudioCheck
@@ -40,7 +40,7 @@ class DeviceTest {
             val lyrics = "[00:01.00]Corazón ñandú\n[00:02.00]日本語"
             tags.saveLyrics(file, lyrics)
             assertEquals("$f letra", lyrics, tags.lyrics(file)?.raw?.replace("\r\n", "\n"))
-            assertEquals("$f .lrc", f == AudioFormat.AAC, TagEditor.sidecar(file).exists())
+            assertEquals("$f .lrc", f == AudioFormat.AAC, TagEditor.sidecar(file)!!.exists())
             if (f != AudioFormat.AAC) {
                 assertEquals("$f título", "Prueba", tags.read(file).title)
                 val png = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A) + ByteArray(100)
